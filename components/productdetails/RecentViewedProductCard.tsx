@@ -12,7 +12,7 @@ import { toggleCompare } from "@/store/features/compare/compareSlice";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/store/features/toast/toastSlice";
 import AddToCartModal from "@/components/common/AddToCartModal";
-import { FaStar } from "react-icons/fa";
+import RatingStars from "@/components/common/RatingStars";
 
 type RecentViewedProduct = {
   title?: string;
@@ -185,10 +185,8 @@ export default function RecentViewedProductCard({ product }: RecentViewedProduct
           <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 xl:gap-x-2.5">
             <p className="text-[11px] leading-none text-slate-500 xl:text-[12px]">{product.type || "Front Loading"}</p>
             <div className="flex items-center gap-0.5 text-[#FFA11C]">
-              {[...Array(5)].map((_, index) => (
-                <FaStar key={index} className="h-2 w-2" />
-              ))}
-              <span className="text-[11px] leading-none text-[#0E5AAA] xl:text-[12px]">{product.ratingCount || "(3.0)"}</span>
+              <RatingStars rating={product.rating} className="h-2 w-2" />
+              <span className="text-[11px] leading-none text-[#0E5AAA] xl:text-[12px]">{product.ratingCount || "(0.0)"}</span>
             </div>
 
             <span className="text-[11px] font-semibold leading-none text-[#0E5AAA] xl:text-[12px]">{product.weight || "85KG"} | {product.color || "White"}</span>

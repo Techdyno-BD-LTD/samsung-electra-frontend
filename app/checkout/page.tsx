@@ -4,6 +4,7 @@ import { FiChevronRight, FiEdit, FiChevronDown, FiX, FiCheck, FiSearch, FiMapPin
 import { HiOutlineTicket } from "react-icons/hi2";
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { clearCart, updateItemDetails } from '@/store/features/cart/cartSlice';
+import { getMinQty } from '@/lib/productRules';
 import { setLastOrder } from '@/store/features/order/orderSlice';
 import { formatCurrency, parseCurrency } from "@/lib/currencyUtils";
 import { useRouter } from 'next/navigation';
@@ -241,7 +242,10 @@ const Checkout = () => {
             const subtotal = cartItems.reduce((acc, item) => acc + (parseCurrency(item.price) * item.quantity), 0);
             const response = await fetch("/api/coupon/apply", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { "Authorization": `Bearer ${token}` } : {})
+                },
                 body: JSON.stringify({
                     code: couponCode,
                     total_amount: subtotal,
@@ -412,7 +416,12 @@ const Checkout = () => {
 
                         const itemsToUpdate = cartItems.filter(item => item.slug === slug);
 
+                        const minQty = getMinQty(product);
+
                         for (const item of itemsToUpdate) {
+                            if ((item.minQty || 1) !== minQty) {
+                                dispatch(updateItemDetails({ id: item.id, updates: { minQty } }));
+                            }
                             const matchedVariant = variants.find((v: { variant?: string; image?: string }) =>
                                 v.variant?.trim().toLowerCase() === item.variant?.trim().toLowerCase() ||
                                 v.variant?.trim().toLowerCase() === item.color?.trim().toLowerCase()
@@ -681,6 +690,15 @@ const Checkout = () => {
 
                 router.push('/checkout/success');
             } else {
+                // The server uses its own prices, so bring the cart in line before the customer tries again.
+                if (data.code === "price_changed" && Array.isArray(data.data)) {
+                    for (const changed of data.data as { product_id: number; variation: string; price: number }[]) {
+                        cartItems
+                            .filter(item => item.productId === changed.product_id && (item.variant || '') === changed.variation)
+                            .forEach(item => dispatch(updateItemDetails({ id: item.id, updates: { price: formatCurrency(changed.price) } })));
+                    }
+                }
+                if (data.code === "price_changed" || data.code === "coupon_changed") handleRemoveCoupon();
                 alert(data.message || "Failed to place order.");
             }
         } catch (error) {

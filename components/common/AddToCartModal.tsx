@@ -8,12 +8,14 @@ import {
   FaTimes,
   FaHeart,
   FaRegShareSquare,
-  FaStar,
   FaChevronLeft,
   FaChevronRight,
 } from "react-icons/fa";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addToCart } from "@/store/features/cart/cartSlice";
+import InfoLink from "@/components/common/InfoLink";
+import RatingStars from "@/components/common/RatingStars";
+import { emiPlansForPrice, getAvailabilityLabel, getMinQty, toSafeHref } from "@/lib/productRules";
 import {
   addToWishlistAsync,
   removeFromWishlistAsync,
@@ -54,9 +56,12 @@ export interface ProductData {
   discount?: string;
   has_discount?: boolean;
   current_stock?: number;
+  min_qty?: number;
+  low_stock_quantity?: number;
   unit?: string;
   rating?: number;
   rating_count?: number;
+  reviews?: { average?: number };
   sales?: number;
   calculable_price?: number;
   price_high_low?: string;
@@ -65,6 +70,11 @@ export interface ProductData {
   variants?: Array<{
     variant?: string;
     price?: number;
+    main_price?: string;
+    stroked_price?: string;
+    calculable_price?: number;
+    discount?: string;
+    emi_start?: string;
     sku?: string;
     qty?: number;
     image?: string | null;
@@ -180,7 +190,8 @@ export default function AddToCartModal({
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isHidingModal, setIsHidingModal] = useState(false);
   const [isEmiModalOpen, setIsEmiModalOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const minQty = getMinQty(productData);
+  const [quantity, setQuantity] = useState(minQty);
   const thumbnailContainerRef = useRef<HTMLDivElement>(null);
 
   const isDemoMode = process.env.NEXT_PUBLIC_APP_MODE === "demo";
@@ -214,7 +225,7 @@ export default function AddToCartModal({
 
   const handleIncrement = () => setQuantity((prev) => prev + 1);
   const handleDecrement = () =>
-    setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+    setQuantity((prev) => Math.max(minQty, prev - 1));
 
   useEffect(() => {
     if (isOpen) {
@@ -282,10 +293,9 @@ export default function AddToCartModal({
     );
     setSelectedAttributes(nextSelectedAttributes);
     setSelectedColorName(productData.color_details?.[0]?.name ?? "");
-    setQuantity(1);
+    setQuantity(getMinQty(productData));
     setActiveImageIndex(0);
   }, [productData]);
-  const emiText = productData?.emi_start || (isDemoMode ? "EMI Available" : "");
   const emiDetailsLabel =
     productData?.emi_facility?.link_label || "See details";
   const colorLabel = "Color";
@@ -320,6 +330,10 @@ export default function AddToCartModal({
     productData?.exchange?.text || (isDemoMode ? "Exchange information" : "");
   const exchangeLinkLabel =
     productData?.exchange?.link_label || "Available Showroom";
+  const warrantyHref =
+    toSafeHref(productData?.warranty?.link) || "/policy/warranty-policy";
+  const emiHref = toSafeHref(productData?.emi_facility?.link);
+  const exchangeHref = toSafeHref(productData?.exchange?.link) || "/stores";
   const madeInText =
     productData?.made_in_text || (isDemoMode ? "Product information" : "");
 
@@ -451,9 +465,7 @@ export default function AddToCartModal({
 
   const selectedSku = selectedVariant?.sku || sku;
   const selectedAvailability =
-    (selectedVariant?.qty ?? productData?.current_stock ?? 0) > 0
-      ? "In Stock"
-      : "Out of Stock";
+    getAvailabilityLabel(selectedVariant?.qty ?? productData?.current_stock ?? 0, productData);
 
   // Dynamic Pricing Logic
   const discountValue = Number(productData?.discount_value || 0);
@@ -494,9 +506,11 @@ export default function AddToCartModal({
     }
   }
 
+  const emiText = selectedVariant?.emi_start || productData?.emi_start || (isDemoMode ? "EMI Available" : "");
   const price = formatCurrency(finalPriceNum);
   const originalPrice = formatCurrency(originalPriceNum);
   const discountLabel =
+    selectedVariant?.discount ||
     productData?.discount ||
     (discountValue > 0
       ? discountType === "percent"
@@ -585,6 +599,7 @@ export default function AddToCartModal({
           ? `${fallbackWeight || productData?.weight}kg`
           : "N/A",
       quantity: quantity,
+      minQty,
       productId: Number(productData?.id || 0),
     };
   };
@@ -847,11 +862,7 @@ export default function AddToCartModal({
                     className="h-4 w-auto object-contain"
                   />
                   <div className="flex items-center gap-1 text-[#F59E0B] font-bold">
-                    <FaStar className="h-3 w-3" />
-                    <FaStar className="h-3 w-3" />
-                    <FaStar className="h-3 w-3" />
-                    <FaStar className="h-3 w-3" />
-                    <FaStar className="h-3 w-3 text-slate-300" />
+                    <RatingStars rating={productData?.reviews?.average ?? productData?.rating} className="h-3 w-3" />
                     <span className="ml-1 text-slate-500">({ratingCount})</span>
                   </div>
                   <span className="text-slate-300">|</span>
@@ -1205,9 +1216,9 @@ export default function AddToCartModal({
                             />
                             <span>{warrantyInfo}</span>
                           </span>
-                          <Link href="/policy/warranty-policy" className="text-blue-600 font-bold hover:underline ml-8 lg:ml-0">
+                          <InfoLink href={warrantyHref} className="text-blue-600 font-bold hover:underline ml-8 lg:ml-0">
                             {warrantyLinkLabel}
-                          </Link>
+                          </InfoLink>
                         </div>
                       )}
                       {(isDemoMode || emiFacilityInfo) && (
@@ -1222,12 +1233,18 @@ export default function AddToCartModal({
                             />
                             <span>{emiFacilityInfo}</span>
                           </span>
-                          <button
-                            className="text-blue-600 font-bold hover:underline text-left ml-8 lg:ml-0"
-                            onClick={() => setIsEmiModalOpen(true)}
-                          >
-                            {emiLinkLabel}
-                          </button>
+                          {emiHref ? (
+                            <InfoLink href={emiHref} className="text-blue-600 font-bold hover:underline ml-8 lg:ml-0">
+                              {emiLinkLabel}
+                            </InfoLink>
+                          ) : (
+                            <button
+                              className="text-blue-600 font-bold hover:underline text-left ml-8 lg:ml-0"
+                              onClick={() => setIsEmiModalOpen(true)}
+                            >
+                              {emiLinkLabel}
+                            </button>
+                          )}
                         </div>
                       )}
                       {(isDemoMode || exchangeInfo) && (
@@ -1242,12 +1259,12 @@ export default function AddToCartModal({
                             />
                             <span>{exchangeInfo}</span>
                           </span>
-                          <Link
-                            href="/stores"
+                          <InfoLink
+                            href={exchangeHref}
                             className="text-blue-600 font-bold hover:underline ml-8 lg:ml-0"
                           >
                             {exchangeLinkLabel}
-                          </Link>
+                          </InfoLink>
                         </div>
                       )}
                     </div>
@@ -1279,7 +1296,11 @@ export default function AddToCartModal({
       <BankEmiModal
         isOpen={isEmiModalOpen}
         onClose={() => setIsEmiModalOpen(false)}
-        emiPlans={productData?.emi_plans || []}
+        emiPlans={emiPlansForPrice(
+          productData?.emi_plans || [],
+          Number(productData?.calculable_price),
+          selectedVariant?.calculable_price
+        )}
         productName={productData?.name || title}
         productSlug={productSlug}
       />

@@ -1455,6 +1455,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
       </section>
 
       <ProductDetailsTabs
+        productId={productData?.id}
         title={`${title} | ${model}`}
         descriptionHtml={descriptionHtml}
         specifications={productData?.specifications ?? []}

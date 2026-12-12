@@ -17,9 +17,16 @@ export const store = configureStore({
   },
 });
 
+// Saving stays off until StoreProvider has loaded the stored cart. Otherwise an earlier
+// dispatch (such as the login check) would overwrite it with the empty initial state.
+let canSave = false;
+export const enableStorageSave = () => {
+  canSave = true;
+};
+
 // Simple subscription to save to localStorage every time the state changes
 store.subscribe(() => {
-  if (typeof window !== "undefined") {
+  if (canSave && typeof window !== "undefined") {
     try {
       const state = store.getState();
       localStorage.setItem("samsung-electra-cart", JSON.stringify(state.cart.items));

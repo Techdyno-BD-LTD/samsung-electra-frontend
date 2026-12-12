@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { Provider } from "react-redux";
-import { store } from "./store";
+import { enableStorageSave, store } from "./store";
 import { setCartItems } from "./features/cart/cartSlice";
 import { setWishlistItems } from "./features/wishlist/wishlistSlice";
 import { setCompareSlots } from "./features/compare/compareSlice";
@@ -41,6 +41,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
         } catch (error) {
           console.error("Failed to load cart from local storage", error);
         }
+        enableStorageSave();
       }
       initialized.current = true;
     }

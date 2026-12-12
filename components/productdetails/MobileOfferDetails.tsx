@@ -1,4 +1,5 @@
 import Image from "next/image";
+import InfoLink from "@/components/common/InfoLink";
 
 type MobileOfferDetailsProps = {
   productData?: {
@@ -26,6 +27,12 @@ type MobileOfferDetailsProps = {
   warrantyInfo?: string;
   emiFacilityInfo?: string;
   exchangeInfo?: string;
+  warrantyHref?: string | null;
+  warrantyLinkLabel?: string;
+  emiHref?: string | null;
+  emiLinkLabel?: string;
+  exchangeHref?: string | null;
+  exchangeLinkLabel?: string;
 };
 
 function renderTextAfterColonBold(text?: string) {
@@ -56,6 +63,12 @@ export default function MobileOfferDetails({
   emiFacilityInfo = productData?.emi_facility?.text || "EMI information",
   exchangeInfo = productData?.exchange?.text || "Exchange information",
   showroomTitle = "Book in showroom Get 5% Off",
+  warrantyHref,
+  warrantyLinkLabel = "View policy",
+  emiHref,
+  emiLinkLabel = "See EMI Details",
+  exchangeHref = "/stores",
+  exchangeLinkLabel = "Showrooms",
 }: MobileOfferDetailsProps & { showroomTitle?: string }) {
   const offers = productData?.special_offers || [];
 
@@ -63,7 +76,12 @@ export default function MobileOfferDetails({
     <div className="space-y-3 lg:hidden">
       <p className="flex items-start gap-3 text-[12px] text-slate-700">
         <Image src="/images/warranty.svg" alt="Warranty" width={20} height={20} className="mt-0.5 h-4 w-4 object-contain" />
-        <span>{renderTextAfterColonBold(warrantyInfo)}</span>
+        <span>
+          {renderTextAfterColonBold(warrantyInfo)}
+          {warrantyHref && (
+            <> <InfoLink href={warrantyHref} className="font-medium text-[#0C73DA] underline">{warrantyLinkLabel}</InfoLink></>
+          )}
+        </span>
       </p>
 
       {offers.length > 0 && (
@@ -106,13 +124,18 @@ export default function MobileOfferDetails({
 
         <p className="flex items-start gap-3">
           <Image src="/images/emi.svg" alt="EMI facility" width={20} height={20} className="mt-0.5 h-4 w-4 object-contain" />
-          <span>{renderTextAfterColonBold(emiFacilityInfo)}</span>
+          <span>
+            {renderTextAfterColonBold(emiFacilityInfo)}
+            {emiHref && (
+              <> <InfoLink href={emiHref} className="font-medium text-[#0C73DA] underline">{emiLinkLabel}</InfoLink></>
+            )}
+          </span>
         </p>
 
         <p className="flex items-start gap-3">
           <Image src="/images/exchange.svg" alt="Exchange" width={20} height={20} className="mt-0.5 h-4 w-4 object-contain" />
           <span>
-            {renderTextAfterColonBold(exchangeInfo)} <button type="button" className="font-medium text-[#0C73DA] underline">Showrooms</button>
+            {renderTextAfterColonBold(exchangeInfo)} <InfoLink href={exchangeHref || "/stores"} className="font-medium text-[#0C73DA] underline">{exchangeLinkLabel}</InfoLink>
           </span>
         </p>
       </div>

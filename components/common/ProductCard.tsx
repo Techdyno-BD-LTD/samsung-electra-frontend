@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { toProductSlug } from "@/lib/productSlug";
 import BankEmiModal from "../productdetails/BankEmiModal";
 import { pushToDataLayer } from "@/lib/gtm";
+import { getAvailabilityLabel, getMinQty, isLowStock } from "@/lib/productRules";
 import { BiGitCompare } from "react-icons/bi";
 
 interface ProductCardProps {
@@ -243,6 +244,7 @@ const ProductCard = ({
       const strokedPriceNum = parsePriceNum(productData?.stroked_price || originalPrice);
       const savings = Math.max(0, strokedPriceNum - mainPriceNum);
       const saveLabel = savings > 0 ? `Save : ৳ ${savings.toLocaleString('en-US')}` : "Save : ৳ 0";
+      const minQty = getMinQty(productData);
 
       const cartItem = {
         id: productSlug,
@@ -258,7 +260,8 @@ const ProductCard = ({
         variant: "",
         type: productData?.category?.name || type || "Category",
         weight: (weight || productData?.weight) ? `${weight || productData?.weight}kg` : "N/A",
-        quantity: 1,
+        quantity: minQty,
+        minQty,
         productId: Number(productData?.id || 0),
       };
 
@@ -268,7 +271,7 @@ const ProductCard = ({
         event: "add_to_cart",
         ecommerce: {
           currency: "BDT",
-          value: mainPriceNum,
+          value: mainPriceNum * minQty,
           items: [{
             id: productData?.id ? String(productData.id) : productSlug,
             item_id: productData?.id ? String(productData.id) : productSlug,
@@ -279,7 +282,7 @@ const ProductCard = ({
             item_category: productData?.category_info?.parent_category_name || productData?.category?.name || type || "Category",
             item_category2: productData?.category_info?.parent_category_name ? (productData?.category?.name || type || "Category") : undefined,
             item_variant: "",
-            quantity: 1,
+            quantity: minQty,
           }]
         }
       });
@@ -416,8 +419,8 @@ const ProductCard = ({
   };
 
   const productHref = `/products/${productSlug}`;
-  const displayBadgeLabel = productData?.badge_value || statusBadge.trim() || (isSale ? "Sale" : "");
-  const badgeStyleTag = productData?.badge_tag || statusBadge.trim() || (isSale ? "Sale" : "");
+  const displayBadgeLabel = productData?.badge_value || productData?.badge_tag || statusBadge.trim() || (isSale ? "Sale" : "");
+  const badgeStyleTag = productData?.badge_tag || productData?.badge_value || statusBadge.trim() || (isSale ? "Sale" : "");
   const normalizedBadgeTag = badgeStyleTag.toLowerCase();
 
   const badgeClassName =
@@ -1016,12 +1019,17 @@ const ProductCard = ({
           )}
           {displayBadgeLabel && (
             <span className={`${
-              displayBadgeLabel.toLowerCase() === "new" ? "bg-black" :
-              displayBadgeLabel.toLowerCase() === "hot" ? "bg-[#e53e3e]" :
-              displayBadgeLabel.toLowerCase() === "top rated" ? "bg-[#dd6b20]" :
+              normalizedBadgeTag === "new" ? "bg-black" :
+              normalizedBadgeTag === "hot" ? "bg-[#e53e3e]" :
+              normalizedBadgeTag === "top rated" ? "bg-[#dd6b20]" :
               "bg-black"
             } text-white px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-2xl text-[8px] sm:text-[12px] font-semibold tracking-wide uppercase`}>
               {displayBadgeLabel}
+            </span>
+          )}
+          {isLowStock(Number(productData?.current_stock ?? 0), productData) && (
+            <span className="bg-[#e53e3e] text-white px-1.5 py-0.5 sm:px-3 sm:py-1 rounded-2xl text-[8px] sm:text-[12px] font-semibold tracking-wide">
+              {getAvailabilityLabel(Number(productData?.current_stock ?? 0), productData)}
             </span>
           )}
         </div>
@@ -1153,7 +1161,7 @@ const ProductCard = ({
             <div className="flex items-center justify-between text-[12px] text-black w-full transition-all duration-300 ease-in-out group-hover/card:-translate-y-full group-hover/card:opacity-0 px-3 pb-1">
               <span>Model: {productData?.model_number || "N/A"}</span>
               <span>
-                EMI Starts From <span className="font-semibold text-blue-600">৳{productData?.emi_start || "N/A"}</span>
+                EMI Starts From <span className="font-semibold text-blue-600">{productData?.emi_start || "N/A"}</span>
               </span>
             </div>
 

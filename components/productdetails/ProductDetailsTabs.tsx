@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useAppSelector } from '@/store/hooks';
 import popularProducts from '@/database/popularproducts.json';
+import RatingStars from '@/components/common/RatingStars';
+import { closeHtmlTags } from '@/lib/closeHtmlTags';
 import RecentViewedProductCard from '@/components/productdetails/RecentViewedProductCard';
 
 type ProductSpecification = {
@@ -190,6 +192,7 @@ export default function ProductDetailsTabs({
       title: reviewTitle,
       body: reviewBody,
       score: reviewScore,
+      rating: Number(item.rating ?? item.score ?? 0),
       reviewerImage: item.reviewer_image ?? null,
     };
   });
@@ -286,7 +289,7 @@ export default function ProductDetailsTabs({
                   <div
                     className="text-gray-900 [&_p]:mb-4 [&_p]:text-[13px] [&_p]:leading-relaxed sm:[&_p]:mb-5 sm:[&_p]:text-[14px] lg:[&_p]:text-[16px]"
                     dangerouslySetInnerHTML={{
-                      __html: descriptionHtml ?? '<p>Product description is not available right now.</p>',
+                      __html: closeHtmlTags(descriptionHtml ?? '<p>Product description is not available right now.</p>'),
                     }}
                   />
                 ) : descriptionBlocks.length > 0 ? (
@@ -322,7 +325,7 @@ export default function ProductDetailsTabs({
                   <div
                     className="overflow-x-auto [&_table]:w-full [&_table]:border-collapse [&_table]:text-left [&_tr]:border [&_tr]:border-slate-300 [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-[12px] [&_td]:text-slate-800 sm:[&_td]:px-2.5 sm:[&_td]:py-2 sm:[&_td]:text-[13px] lg:[&_td]:px-3 lg:[&_td]:py-2 lg:[&_td]:text-[14px] [&_td:first-child]:w-1/4 [&_td:first-child]:bg-slate-50 [&_td:first-child]:font-semibold"
                     dangerouslySetInnerHTML={{
-                      __html: specificationsHtml,
+                      __html: closeHtmlTags(specificationsHtml),
                     }}
                   />
                 ) : (
@@ -383,7 +386,7 @@ export default function ProductDetailsTabs({
                   <div
                     className="space-y-4 text-slate-700 [&_h2]:hidden [&_h3]:mb-1.5 [&_h3]:text-[16px] [&_h3]:font-semibold sm:[&_h3]:text-[20px] lg:[&_h3]:text-[24px] [&_h4]:mb-1 [&_h4]:text-[13px] [&_h4]:font-medium sm:[&_h4]:text-[15px] lg:[&_h4]:text-[18px] [&_p]:mb-2 [&_p]:text-[12px] [&_p]:leading-relaxed sm:[&_p]:text-[14px] lg:[&_p]:text-[16px] [&_img]:mt-2 [&_img]:w-full [&_img]:rounded-sm [&_img]:object-cover sm:[&_img]:mt-3"
                     dangerouslySetInnerHTML={{
-                      __html: featureHtml,
+                      __html: closeHtmlTags(featureHtml),
                     }}
                   />
                 ) : (
@@ -403,7 +406,7 @@ export default function ProductDetailsTabs({
                     <div className="grid grid-cols-[72px_1px_1fr] items-center gap-3 border-b border-slate-200 pb-3">
                       <div className="text-center">
                         <p className="text-[26px] font-semibold text-slate-900">{averageRating.toFixed(1)}/5</p>
-                        <p className="text-[13px] text-orange-500">★★★★★</p>
+                        <p className="flex justify-center gap-0.5 py-1 text-orange-500"><RatingStars rating={averageRating} className="h-2.5 w-2.5" /></p>
                         <p className="text-[13px] text-slate-700">{Math.round((averageRating / 5) * 100)}% Rating</p>
                       </div>
 
@@ -494,7 +497,7 @@ export default function ProductDetailsTabs({
                       reviewItems.map((item, index) => (
                         <article key={`${item.name}-${index}`} className="border-t border-slate-200 py-3 first:border-t-0 first:pt-0">
                           <p className="text-[13px] font-medium text-slate-900">{item.name}</p>
-                          <p className="text-orange-500">★★★★★ <span className="text-[11px] text-slate-500">{item.score}</span></p>
+                          <p className="flex items-center gap-0.5 py-1 text-orange-500"><RatingStars rating={item.rating} className="h-3 w-3" /> <span className="ml-1 text-[11px] text-slate-500">{item.score}</span></p>
                           <p className="text-[13px] font-semibold text-slate-900">{item.title}</p>
                           <p className="text-[12px] text-slate-700">{item.body}</p>
                         </article>
@@ -516,7 +519,7 @@ export default function ProductDetailsTabs({
                     <div
                       className="text-slate-800 [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:text-[18px] [&_h3]:font-semibold sm:[&_h3]:mt-3 sm:[&_h3]:text-[24px] lg:[&_h3]:text-[30px] [&_h4]:mb-1 [&_h4]:mt-2 [&_h4]:text-[14px] [&_h4]:font-semibold sm:[&_h4]:mt-3 sm:[&_h4]:text-[17px] lg:[&_h4]:text-[20px] [&_p]:mb-1 [&_p]:text-[12px] [&_p]:leading-relaxed sm:[&_p]:text-[14px] lg:[&_p]:text-[16px] [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-4 sm:[&_ul]:mb-3 sm:[&_ul]:pl-5 [&_li]:mb-0.5 [&_li]:text-[12px] [&_li]:leading-relaxed sm:[&_li]:text-[14px] lg:[&_li]:text-[16px]"
                       dangerouslySetInnerHTML={{
-                        __html: policyContent,
+                        __html: closeHtmlTags(policyContent),
                       }}
                     />
                   ) : (
@@ -532,7 +535,7 @@ export default function ProductDetailsTabs({
                   <div
                     className="text-slate-800 [&_h3]:mb-1 [&_h3]:mt-2 [&_h3]:text-[18px] [&_h3]:font-semibold sm:[&_h3]:mt-3 sm:[&_h3]:text-[24px] lg:[&_h3]:text-[30px] [&_h4]:mb-1 [&_h4]:mt-2 [&_h4]:text-[14px] [&_h4]:font-semibold sm:[&_h4]:mt-3 sm:[&_h4]:text-[17px] lg:[&_h4]:text-[20px] [&_p]:mb-1 [&_p]:text-[12px] [&_p]:leading-relaxed sm:[&_p]:text-[14px] lg:[&_p]:text-[16px] [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-4 sm:[&_ul]:mb-3 sm:[&_ul]:pl-5 [&_li]:mb-0.5 [&_li]:text-[12px] [&_li]:leading-relaxed sm:[&_li]:text-[14px] lg:[&_li]:text-[16px]"
                     dangerouslySetInnerHTML={{
-                      __html: policyHtml,
+                      __html: closeHtmlTags(policyHtml),
                     }}
                   />
                 ) : (

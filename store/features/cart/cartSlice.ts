@@ -16,7 +16,10 @@ export interface CartItem {
   slug?: string;
   productId: number;
   quantity: number;
+  minQty?: number;
 }
+
+const withMinQty = (quantity: number, minQty?: number) => Math.max(quantity, minQty || 1);
 
 interface CartState {
   items: CartItem[];
@@ -37,9 +40,10 @@ export const cartSlice = createSlice({
       const item = action.payload;
       const existingItem = state.items.find(i => i.id === item.id);
       if (existingItem) {
-        existingItem.quantity += item.quantity || 1;
+        existingItem.minQty = item.minQty ?? existingItem.minQty;
+        existingItem.quantity = withMinQty(existingItem.quantity + (item.quantity || 1), existingItem.minQty);
       } else {
-        state.items.push({ ...item, quantity: item.quantity || 1 });
+        state.items.push({ ...item, quantity: withMinQty(item.quantity || 1, item.minQty) });
       }
     },
     removeFromCart: (state, action: PayloadAction<string>) => {
@@ -47,9 +51,8 @@ export const cartSlice = createSlice({
     },
     updateQuantity: (state, action: PayloadAction<{ id: string; newQuantity: number }>) => {
       const { id, newQuantity } = action.payload;
-      if (newQuantity < 1) return;
       const item = state.items.find(i => i.id === id);
-      if (item) {
+      if (item && newQuantity >= (item.minQty || 1)) {
         item.quantity = newQuantity;
       }
     },
@@ -57,7 +60,8 @@ export const cartSlice = createSlice({
       const { id, updates } = action.payload;
       const index = state.items.findIndex(i => i.id === id);
       if (index !== -1) {
-        state.items[index] = { ...state.items[index], ...updates };
+        const item = { ...state.items[index], ...updates };
+        state.items[index] = { ...item, quantity: withMinQty(item.quantity, item.minQty) };
       }
     },
     clearCart: (state) => {

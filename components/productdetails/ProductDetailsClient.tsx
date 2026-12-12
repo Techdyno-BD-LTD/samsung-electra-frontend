@@ -1,7 +1,7 @@
 'use client';
 
 import Image from "next/image";
-import { FaHeart, FaMinus, FaPlus, FaRegShareSquare, FaStar, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { FaHeart, FaMinus, FaPlus, FaRegShareSquare, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useEffect, useState, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -23,6 +23,9 @@ import HigherSaleModal from "@/components/productdetails/HigherSaleModal";
 import BankEmiModal from "@/components/productdetails/BankEmiModal";
 import ProductImageZoomModal from "@/components/productdetails/ProductImageZoomModal";
 import Skeleton from "@/components/common/Skeleton";
+import InfoLink from "@/components/common/InfoLink";
+import RatingStars from "@/components/common/RatingStars";
+import { emiPlansForPrice, getAvailabilityLabel, getMinQty, toSafeHref } from "@/lib/productRules";
 
 
 export interface ProductData {
@@ -52,6 +55,13 @@ export interface ProductData {
   discount?: string;
   has_discount?: boolean;
   current_stock?: number;
+  min_qty?: number;
+  low_stock_quantity?: number;
+  seo?: {
+    meta_title?: string | null;
+    meta_description?: string | null;
+    meta_image?: string | null;
+  };
   unit?: string;
   rating?: number;
   rating_count?: number;
@@ -59,6 +69,11 @@ export interface ProductData {
   variants?: Array<{
     variant?: string;
     price?: number;
+    main_price?: string;
+    stroked_price?: string;
+    calculable_price?: number;
+    discount?: string;
+    emi_start?: string;
     sku?: string;
     qty?: number;
     image?: string;
@@ -175,7 +190,12 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
   const [lensPosition, setLensPosition] = useState({ x: 0, y: 0 });
   const [containerSize, setContainerSize] = useState({ width: 520, height: 700 });
   const [isHovered, setIsHovered] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const minQty = getMinQty(productData);
+  const [quantity, setQuantity] = useState(minQty);
+
+  useEffect(() => {
+    setQuantity((prev) => Math.max(prev, minQty));
+  }, [minQty]);
 
   const thumbnailContainerRef = useRef<HTMLDivElement>(null);
   const hasFiredViewItemRef = useRef<number | null>(null);
@@ -193,7 +213,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
   };
 
   const handleIncrement = () => setQuantity((prev) => prev + 1);
-  const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+  const handleDecrement = () => setQuantity((prev) => Math.max(minQty, prev - 1));
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
@@ -314,8 +334,8 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
         image: productData.thumbnail_image,
         brandLogo: productData.brand?.logo,
         type: productData.category_info?.category_name || productData.category?.name,
-        rating: productData.rating,
-        ratingCount: productData.rating ? `(${Number(productData.rating).toFixed(1)})` : "(0.0)",
+        rating: productData.reviews?.average ?? productData.rating ?? 0,
+        ratingCount: `(${Number(productData.reviews?.average ?? productData.rating ?? 0).toFixed(1)})`,
         weight: productData.weight ? `${productData.weight}KG` : undefined,
         color: productData.color_details?.[0]?.name || (productData.colors?.[0] ? String(productData.colors[0]) : undefined),
         emiPrice: productData.emi_start ? `EMI From ${productData.emi_start}` : undefined,
@@ -341,44 +361,13 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
   const brandName = productData?.brand?.name || "Brand";
   const brandLogo = productData?.brand?.logo || "/images/samsung.png";
   const ratingCount = productData?.rating_count?.toString() || "0";
+  const averageRating = productData?.reviews?.average ?? productData?.rating ?? 0;
   const categoryName = productData?.category_info?.category_name ||
     (typeof productData?.category === 'object' ? productData.category?.name : productData?.category) ||
     "Category";
   const model = productData?.model_number || (isDemoMode ? "Model" : "");
   const sku = productData?.variants?.[0]?.sku || (isDemoMode ? "SKU" : "");
-  const price = productData?.main_price || "Price";
-  const originalPrice = productData?.stroked_price || "Price";
-
-  const hasDisc = useMemo(() => {
-    if (isDemoMode) return true;
-    if (!productData?.discount || /^(0%|0%\s*off|0)$/i.test(productData.discount)) {
-      return false;
-    }
-    if (productData.main_price && productData.stroked_price) {
-      const main = Number(productData.main_price.replace(/[^0-9.-]+/g, ""));
-      const stroked = Number(productData.stroked_price.replace(/[^0-9.-]+/g, ""));
-      if (!isNaN(main) && !isNaN(stroked) && stroked <= main) {
-        return false;
-      }
-    }
-    return true;
-  }, [productData, isDemoMode]);
-
-  const saveAmountText = useMemo(() => {
-    if (productData?.stroked_price && productData?.main_price) {
-      const orig = Number(productData.stroked_price.replace(/[^0-9.-]+/g, ""));
-      const curr = Number(productData.main_price.replace(/[^0-9.-]+/g, ""));
-      if (!isNaN(orig) && !isNaN(curr) && orig > curr) {
-        return `SAVE : ৳ ${(orig - curr).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
-      }
-    }
-    return isDemoMode ? "SAVE : ৳ 0" : "";
-  }, [productData, isDemoMode]);
-
-  const discountLabel = hasDisc ? (productData?.discount || (isDemoMode ? "0% Off" : "")) : "";
-  const saveLabel = hasDisc ? (saveAmountText || (isDemoMode ? "Save Amount" : "")) : "";
   const offersLabel = "View offers";
-  const emiText = productData?.emi_start || (isDemoMode ? "EMI Available" : "");
   const emiDetailsLabel = productData?.emi_facility?.link_label ? productData.emi_facility.link_label : "See details";
   const colorLabel = "Color";
   const features = productData?.tags || [];
@@ -435,6 +424,9 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
   }, [productData?.exchange?.text, isDemoMode]);
 
   const exchangeLinkLabel = productData?.exchange?.link_label ? productData.exchange.link_label : "Available Showrooms";
+  const warrantyHref = toSafeHref(productData?.warranty?.link);
+  const emiHref = toSafeHref(productData?.emi_facility?.link);
+  const exchangeHref = toSafeHref(productData?.exchange?.link) || "/stores";
   const madeInText = productData?.made_in_text ? productData.made_in_text : (isDemoMode ? "Product information" : "");
 
   const breadcrumbs = useMemo(() => {
@@ -462,7 +454,6 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
     return items;
   }, [productData, categoryName]);
 
-  const flatOfferPercent = (discountLabel || "0%").toString().match(/\d+%/)?.[0] ?? "0%";
 
   const parsedAttributes = useMemo((): Array<{ attribute_id?: number | string; name?: string; values?: string[] }> => {
     const attrs = productData?.attributes;
@@ -541,8 +532,45 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
     });
   });
 
+  // The selected variant decides the price, so it is worked out after the selection.
+  const price = selectedVariant?.main_price || productData?.main_price || "Price";
+  const originalPrice = selectedVariant?.stroked_price || productData?.stroked_price || "Price";
+
+  const discount = selectedVariant?.discount || productData?.discount;
+
+  const hasDisc = useMemo(() => {
+    if (isDemoMode) return true;
+    if (!discount || /^-?(0%|0%\s*off|0)$/i.test(discount)) {
+      return false;
+    }
+    if (price !== "Price" && originalPrice !== "Price") {
+      const main = Number(price.replace(/[^0-9.-]+/g, ""));
+      const stroked = Number(originalPrice.replace(/[^0-9.-]+/g, ""));
+      if (!isNaN(main) && !isNaN(stroked) && stroked <= main) {
+        return false;
+      }
+    }
+    return true;
+  }, [discount, price, originalPrice, isDemoMode]);
+
+  const saveAmountText = useMemo(() => {
+    if (price !== "Price" && originalPrice !== "Price") {
+      const orig = Number(originalPrice.replace(/[^0-9.-]+/g, ""));
+      const curr = Number(price.replace(/[^0-9.-]+/g, ""));
+      if (!isNaN(orig) && !isNaN(curr) && orig > curr) {
+        return `SAVE : ৳ ${(orig - curr).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+      }
+    }
+    return isDemoMode ? "SAVE : ৳ 0" : "";
+  }, [price, originalPrice, isDemoMode]);
+
+  const discountLabel = hasDisc ? (discount || (isDemoMode ? "0% Off" : "")) : "";
+  const saveLabel = hasDisc ? (saveAmountText || (isDemoMode ? "Save Amount" : "")) : "";
+  const emiText = selectedVariant?.emi_start || productData?.emi_start || (isDemoMode ? "EMI Available" : "");
+  const flatOfferPercent = (discountLabel || "0%").toString().match(/\d+%/)?.[0] ?? "0%";
+
   const selectedSku = selectedVariant?.sku || sku;
-  const selectedAvailability = (selectedVariant?.qty ?? productData?.current_stock ?? 0) > 0 ? "In Stock" : "Out of Stock";
+  const selectedAvailability = getAvailabilityLabel(selectedVariant?.qty ?? productData?.current_stock ?? 0, productData);
 
   const displayGallery = useMemo(() => {
     const images = new Set<string>();
@@ -592,6 +620,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
       type: category,
       weight: productData?.weight ? `${productData.weight}kg` : "N/A",
       quantity: quantity,
+      minQty,
       productId: Number(productData?.id || 0),
     };
   };
@@ -813,7 +842,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
 
   return (
     <div className="pb-[118px] md:pb-0 ">
-      <section className="  mt-16  ">
+      <section className="mt-16 lg:mt-5">
         <div className="mb-3 px-4 lg:hidden">
           <MobileBackButton />
         </div>
@@ -988,15 +1017,22 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
               <p className="text-[12px] lg:text-[18px]  text-slate-600">{categoryName}</p>
               <h1 className="text-[16px] lg:text-3xl font-semibold leading-tight text-slate-900">{title}</h1>
 
+              {/* On mobile the tags are listed lower down, in MobileMadeInFeatures. */}
+              {features.length > 0 && (
+                <div className="hidden flex-wrap gap-1.5 lg:flex">
+                  {features.map((tag) => (
+                    <span key={tag} className="rounded-full bg-[#E7EFF9] px-2.5 py-1 text-[11px] leading-none text-[#0E5AAA]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div className="space-y-1 text-[12px] text-slate-500 lg:hidden">
                 <div className="flex items-center gap-2 whitespace-nowrap">
                   <Image src={brandLogo} alt={brandName} width={60} height={24} className="h-4 w-auto object-contain" />
                   <div className="flex items-center gap-0.5 text-[#F59E0B]">
-                    <FaStar className="h-2.5 w-2.5" />
-                    <FaStar className="h-2.5 w-2.5" />
-                    <FaStar className="h-2.5 w-2.5" />
-                    <FaStar className="h-2.5 w-2.5" />
-                    <FaStar className="h-2.5 w-2.5 text-slate-300" />
+                    <RatingStars rating={averageRating} className="h-2.5 w-2.5" />
                     <span className="ml-0.5 text-slate-500">{ratingCount}</span>
                   </div>
                   {model && (
@@ -1021,11 +1057,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
               <div className="hidden flex-wrap items-center gap-3 text-sm text-slate-500 lg:flex">
                 <Image src={brandLogo} alt={brandName} width={60} height={24} className="h-6 w-auto object-contain" />
                 <div className="flex items-center gap-1 text-[#F59E0B]">
-                  <FaStar className="h-3 w-3" />
-                  <FaStar className="h-3 w-3" />
-                  <FaStar className="h-3 w-3" />
-                  <FaStar className="h-3 w-3" />
-                  <FaStar className="h-3 w-3 text-slate-300" />
+                  <RatingStars rating={averageRating} className="h-3 w-3" />
                   <span className="ml-1 text-slate-500">{ratingCount}</span>
                 </div>
                 {model && (
@@ -1369,6 +1401,12 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
                   warrantyInfo={warrantyInfo}
                   emiFacilityInfo={emiFacilityInfo}
                   exchangeInfo={exchangeInfo}
+                  warrantyHref={warrantyHref}
+                  warrantyLinkLabel={warrantyLinkLabel}
+                  emiHref={emiHref}
+                  emiLinkLabel={emiLinkLabel}
+                  exchangeHref={exchangeHref}
+                  exchangeLinkLabel={productData?.exchange?.link ? exchangeLinkLabel : undefined}
                 />
               )}
 
@@ -1460,40 +1498,52 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
                         <Image src="/images/warranty.svg" alt="Warranty" width={24} height={24} unoptimized className="h-7 w-7 object-contain" />
                         {warrantyInfo}
                       </span>
-                      <button 
-                        type="button" 
-                        onClick={() => {
-                          document.getElementById('policy-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }}
-                        className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline"
-                      >
-                        {warrantyLinkLabel}
-                      </button>
+                      {warrantyHref ? (
+                        <InfoLink href={warrantyHref} className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline">
+                          {warrantyLinkLabel}
+                        </InfoLink>
+                      ) : (
+                        <button 
+                          type="button" 
+                          onClick={() => {
+                            document.getElementById('policy-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline"
+                        >
+                          {warrantyLinkLabel}
+                        </button>
+                      )}
                     </p>
                   )}
                   {(isDemoMode || emiFacilityInfo) && (
                     <p className="flex items-center gap-5">
                       <Image src="/images/emi.svg" alt="EMI facility" width={24} height={24} unoptimized className="h-7 w-7 object-contain" />
                       {emiFacilityInfo}
-                      <button 
-                        type="button" 
-                        onClick={() => setIsBankEmiModalOpen(true)}
-                        className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline"
-                      >
-                        {emiLinkLabel}
-                      </button>
+                      {emiHref ? (
+                        <InfoLink href={emiHref} className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline">
+                          {emiLinkLabel}
+                        </InfoLink>
+                      ) : (
+                        <button 
+                          type="button" 
+                          onClick={() => setIsBankEmiModalOpen(true)}
+                          className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline"
+                        >
+                          {emiLinkLabel}
+                        </button>
+                      )}
                     </p>
                   )}
                   {(isDemoMode || exchangeInfo) && (
                     <p className="flex flex-wrap items-start gap-2">
                       <Image src="/images/exchange.svg" alt="Exchange" width={24} height={24} unoptimized className="h-7 w-7 object-contain flex-shrink-0" />
                       <span className="flex-1 pt-0.5">{exchangeInfo}</span>
-                      <Link 
-                        href="/stores" 
+                      <InfoLink 
+                        href={exchangeHref} 
                         className="whitespace-nowrap text-[#0C73DA] text-xs md:text-sm font-medium hover:underline flex-shrink-0"
                       >
                         {exchangeLinkLabel}
-                      </Link>
+                      </InfoLink>
                     </p>
                   )}
                 </div>
@@ -1510,6 +1560,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
       </section>
 
       <ProductDetailsTabs
+        productId={productData?.id}
         title={`${title} | ${model}`}
         descriptionHtml={descriptionHtml}
         specifications={productData?.specifications ?? []}
@@ -1577,7 +1628,11 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
       <BankEmiModal
         isOpen={isBankEmiModalOpen}
         onClose={() => setIsBankEmiModalOpen(false)}
-        emiPlans={productData?.emi_plans || []}
+        emiPlans={emiPlansForPrice(
+          productData?.emi_plans || [],
+          Number(productData?.calculable_price),
+          selectedVariant?.calculable_price
+        )}
         productName={title}
         productSlug={productData?.slug}
       />

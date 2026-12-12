@@ -8,11 +8,13 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    const authHeader = req.headers.get('authorization');
     const res = await fetch(`${baseUrl}/api/v2/coupon-apply`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-system-key': systemKey || '',
+        ...(authHeader ? { Authorization: authHeader } : {}),
       },
       body: JSON.stringify(body),
     });

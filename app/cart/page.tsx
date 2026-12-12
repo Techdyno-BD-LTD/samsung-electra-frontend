@@ -9,6 +9,7 @@ import { formatCurrency, parseCurrency } from "@/lib/currencyUtils";
 import { useRouter } from "next/navigation";
 import PeopleAlsoBought from "@/components/cart/PeopleAlsoBought";
 import { updateQuantity, removeFromCart, updateItemDetails } from "@/store/features/cart/cartSlice";
+import { getMinQty } from "@/lib/productRules";
 import Image from "next/image";
 import { pushToDataLayer } from "@/lib/gtm";
 
@@ -45,7 +46,12 @@ export default function CartPage() {
             // Find all items in cart with this slug
             const itemsToUpdate = cartItems.filter(item => item.slug === slug);
 
+            const minQty = getMinQty(product);
+
             for (const item of itemsToUpdate) {
+              if ((item.minQty || 1) !== minQty) {
+                dispatch(updateItemDetails({ id: item.id, updates: { minQty } }));
+              }
               const matchedVariant = variants.find((v: { variant?: string; image?: string }) =>
                 v.variant?.trim().toLowerCase() === item.variant?.trim().toLowerCase() ||
                 v.variant?.trim().toLowerCase() === item.color?.trim().toLowerCase()
@@ -193,7 +199,7 @@ export default function CartPage() {
                   </div>
 
                   {/* Quantity */}
-                  <div className="flex justify-center items-center">
+                  <div className="flex flex-col justify-center items-center gap-1">
                     <div className="flex border border-gray-400 rounded-sm overflow-hidden h-7 w-10 sm:h-8 sm:w-12 lg:h-8 lg:w-14 2xl:h-9 2xl:w-16 bg-white">
                       <input
                         type="text"
@@ -217,6 +223,9 @@ export default function CartPage() {
                         
                       </div>
                     </div>
+                    {(item.minQty || 1) > 1 && (
+                      <span className="text-[9px] sm:text-[11px] text-gray-500 whitespace-nowrap">Min. {item.minQty}</span>
+                    )}
                   </div>
 
                   {/* Price */}
