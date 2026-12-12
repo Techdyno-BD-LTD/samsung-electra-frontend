@@ -21,7 +21,7 @@ async function handleRequest(req: NextRequest) {
 
     // Using the same env variables as other proxy routes
     const backendUrl = process.env.API_BASE_URL || "http://localhost:5000/api";
-    const systemKey = process.env.API_SYSTEM_KEY || "b292a2c7d7ef4e7aab78f37849196364d961492455d5aa503549ac190ef83068";
+    const systemKey = process.env.API_SYSTEM_KEY || "";
 
     const url = `${backendUrl}/api/v2/${path}`;
     const method = req.method;

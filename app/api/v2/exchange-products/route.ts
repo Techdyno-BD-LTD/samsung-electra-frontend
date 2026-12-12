@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(req: NextRequest) {
   try {
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API || "http://localhost:5000/api";
-    const systemKey = process.env.SYSTEM_KEY || "b292a2c7d7ef4e7aab78f37849196364d961492455d5aa503549ac190ef83068";
+    const systemKey = process.env.API_SYSTEM_KEY || "";
 
     const response = await fetch(`${backendUrl}/v2/exchange-products`, {
       headers: {
