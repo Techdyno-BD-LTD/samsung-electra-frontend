@@ -16,6 +16,8 @@ import { FaYoutube } from "react-icons/fa6";
 import { TiSocialFacebook, TiSocialLinkedin } from "react-icons/ti";
 import { RiInstagramLine } from "react-icons/ri";
 import { useAppSelector } from "@/store/hooks";
+import { ShopOnly, useShopStatus } from "@/components/common/ShopStatus";
+import { isShopPath } from "@/lib/shopStatus";
 
 type HeaderNavItem = {
   id: number;
@@ -46,6 +48,7 @@ type NavItem = {
 };
 
 export default function MobileNavbar() {
+  const { closed: shopClosed } = useShopStatus();
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   // const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -324,19 +327,21 @@ export default function MobileNavbar() {
             </button>
 
             {/* Cart circular button */}
-            <Link 
-              href="/cart" 
-              className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
-            >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
-              </svg>
-              {mounted && cartTotalCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
-                  {cartTotalCount}
-                </span>
-              )}
-            </Link>
+            <ShopOnly>
+              <Link 
+                href="/cart" 
+                className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                </svg>
+                {mounted && cartTotalCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
+                    {cartTotalCount}
+                  </span>
+                )}
+              </Link>
+            </ShopOnly>
           </div>
         </div>
       </div>
@@ -377,20 +382,22 @@ export default function MobileNavbar() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </button>
-              <Link 
-                href="/cart" 
-                onClick={() => setIsOpen(false)}
-                className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
-                </svg>
-                {mounted && cartTotalCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
-                    {cartTotalCount}
-                  </span>
-                )}
-              </Link>
+              <ShopOnly>
+                <Link 
+                  href="/cart" 
+                  onClick={() => setIsOpen(false)}
+                  className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                  </svg>
+                  {mounted && cartTotalCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
+                      {cartTotalCount}
+                    </span>
+                  )}
+                </Link>
+              </ShopOnly>
             </div>
           </div>
 
@@ -539,7 +546,7 @@ export default function MobileNavbar() {
                 href: "/b2b", 
                 icon: <Image src="/images/b2b.svg" alt="B2B / Dealership" width={20} height={20} className="object-contain" />
               }
-            ].map((item, idx) => {
+            ].filter((item) => !shopClosed || !isShopPath(item.href)).map((item, idx) => {
               const actualHref = item.title === "Brands" ? "/mobile-categories" : item.href;
               const handleClick = () => {
                 setIsOpen(false);
@@ -623,20 +630,22 @@ export default function MobileNavbar() {
               <span className="text-white text-lg font-bold">Search</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <Link 
-                href="/cart" 
-                onClick={() => setIsSearchOpen(false)}
-                className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
-                </svg>
-                {mounted && cartTotalCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
-                    {cartTotalCount}
-                  </span>
-                )}
-              </Link>
+              <ShopOnly>
+                <Link 
+                  href="/cart" 
+                  onClick={() => setIsSearchOpen(false)}
+                  className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white text-black hover:bg-slate-200 transition-all"
+                >
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                  </svg>
+                  {mounted && cartTotalCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-[14px] w-[14px] items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white border border-white">
+                      {cartTotalCount}
+                    </span>
+                  )}
+                </Link>
+              </ShopOnly>
             </div>
           </div>
 

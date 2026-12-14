@@ -12,6 +12,7 @@ import {
   FaChevronRight,
 } from "react-icons/fa";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { CallToOrder, ShopOnly } from "@/components/common/ShopStatus";
 import { addToCart } from "@/store/features/cart/cartSlice";
 import InfoLink from "@/components/common/InfoLink";
 import RatingStars from "@/components/common/RatingStars";
@@ -990,25 +991,27 @@ export default function AddToCartModal({
                 {/* Counter & Buttons */}
                 <div className="flex flex-col gap-4 pt-2">
                   <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-5 rounded-xl border border-slate-200 px-4 py-1 bg-slate-50">
-                      <button
-                        type="button"
-                        onClick={handleDecrement}
-                        className="text-slate-500 hover:text-blue-600 transition-colors"
-                      >
-                        <FaMinus className="h-3 w-3" />
-                      </button>
-                      <span className="w-6 text-center font-semibold text-slate-800">
-                        {quantity.toString().padStart(2, "0")}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleIncrement}
-                        className="text-slate-500 hover:text-blue-600 transition-colors"
-                      >
-                        <FaPlus className="h-3 w-3" />
-                      </button>
-                    </div>
+                    <ShopOnly>
+                      <div className="flex items-center gap-5 rounded-xl border border-slate-200 px-4 py-1 bg-slate-50">
+                        <button
+                          type="button"
+                          onClick={handleDecrement}
+                          className="text-slate-500 hover:text-blue-600 transition-colors"
+                        >
+                          <FaMinus className="h-3 w-3" />
+                        </button>
+                        <span className="w-6 text-center font-semibold text-slate-800">
+                          {quantity.toString().padStart(2, "0")}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleIncrement}
+                          className="text-slate-500 hover:text-blue-600 transition-colors"
+                        >
+                          <FaPlus className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </ShopOnly>
 
                     <button
                       type="button"
@@ -1040,29 +1043,38 @@ export default function AddToCartModal({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <button
-                      type="button"
-                      onClick={handleBuyNow}
-                      className="h-8 rounded-xl bg-[#0054A6] text-sm font-semibold text-white shadow-lg shadow-blue-100 hover:bg-blue-800 active:scale-[0.98] transition-all"
-                    >
-                      Buy Now
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleAddToCart}
-                      className="flex items-center justify-center gap-3 h-8 rounded-xl border-2 border-[#9CB7D8] text-sm font-bold text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all"
-                    >
-                      <Image
-                        src="/images/pdcart.svg"
-                        alt="Cart"
-                        width={20}
-                        height={20}
-                        className="w-5 h-5 object-contain"
+                  <ShopOnly
+                    fallback={
+                      <CallToOrder
+                        showNumber
+                        className="h-9 rounded-xl bg-[#0054A6] text-sm font-semibold text-white hover:bg-blue-800 transition-all"
                       />
-                      Add to Cart
-                    </button>
-                  </div>
+                    }
+                  >
+                    <div className="grid grid-cols-2 gap-4">
+                      <button
+                        type="button"
+                        onClick={handleBuyNow}
+                        className="h-8 rounded-xl bg-[#0054A6] text-sm font-semibold text-white shadow-lg shadow-blue-100 hover:bg-blue-800 active:scale-[0.98] transition-all"
+                      >
+                        Buy Now
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleAddToCart}
+                        className="flex items-center justify-center gap-3 h-8 rounded-xl border-2 border-[#9CB7D8] text-sm font-bold text-slate-800 hover:bg-slate-50 active:scale-[0.98] transition-all"
+                      >
+                        <Image
+                          src="/images/pdcart.svg"
+                          alt="Cart"
+                          width={20}
+                          height={20}
+                          className="w-5 h-5 object-contain"
+                        />
+                        Add to Cart
+                      </button>
+                    </div>
+                  </ShopOnly>
                 </div>
 
                 {/* Offers & Info */}

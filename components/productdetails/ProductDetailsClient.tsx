@@ -23,6 +23,7 @@ import HigherSaleModal from "@/components/productdetails/HigherSaleModal";
 import BankEmiModal from "@/components/productdetails/BankEmiModal";
 import ProductImageZoomModal from "@/components/productdetails/ProductImageZoomModal";
 import Skeleton from "@/components/common/Skeleton";
+import { CallToOrder, ShopOnly } from "@/components/common/ShopStatus";
 import InfoLink from "@/components/common/InfoLink";
 import RatingStars from "@/components/common/RatingStars";
 import { emiPlansForPrice, getAvailabilityLabel, getMinQty, toSafeHref } from "@/lib/productRules";
@@ -1279,15 +1280,17 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
                     </Link>
                   )}
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-3 rounded-md border border-slate-300 px-7 py-1">
-                      <button type="button" onClick={handleDecrement} className="text-slate-600">
-                        <FaMinus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="w-4 text-center text-[11px] text-slate-700">{quantity.toString().padStart(2, '0')}</span>
-                      <button type="button" onClick={handleIncrement} className="text-slate-600">
-                        <FaPlus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                    <ShopOnly>
+                      <div className="flex items-center gap-3 rounded-md border border-slate-300 px-7 py-1">
+                        <button type="button" onClick={handleDecrement} className="text-slate-600">
+                          <FaMinus className="h-3.5 w-3.5" />
+                        </button>
+                        <span className="w-4 text-center text-[11px] text-slate-700">{quantity.toString().padStart(2, '0')}</span>
+                        <button type="button" onClick={handleIncrement} className="text-slate-600">
+                          <FaPlus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </ShopOnly>
 
                     <button type="button" onClick={handleToggleWishlist} className="text-slate-600">
                       <FaHeart className={`h-5 w-5 ${isWishlisted ? "text-red-500" : "text-slate-400"}`} />
@@ -1326,15 +1329,17 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
 
                 <div className="flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-4 lg:flex-nowrap">
-                    <div className="flex items-center gap-4 rounded-xl border border-slate-300 px-4 py-2 text-base">
-                      <button type="button" onClick={handleDecrement} className="text-slate-600">
-                        <FaMinus className="h-4 w-4" />
-                      </button>
-                      <span className="w-6 text-center">{quantity.toString().padStart(2, '0')}</span>
-                      <button type="button" onClick={handleIncrement} className="text-slate-600">
-                        <FaPlus className="h-4 w-4" />
-                      </button>
-                    </div>
+                    <ShopOnly>
+                      <div className="flex items-center gap-4 rounded-xl border border-slate-300 px-4 py-2 text-base">
+                        <button type="button" onClick={handleDecrement} className="text-slate-600">
+                          <FaMinus className="h-4 w-4" />
+                        </button>
+                        <span className="w-6 text-center">{quantity.toString().padStart(2, '0')}</span>
+                        <button type="button" onClick={handleIncrement} className="text-slate-600">
+                          <FaPlus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </ShopOnly>
 
                     <button type="button" onClick={handleToggleWishlist} className="text-slate-600">
                       <FaHeart className={`h-6 w-6 ${isWishlisted ? "text-red-500" : "text-slate-400"}`} />
@@ -1372,7 +1377,14 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
                         </button>
                       </>
                     ) : (
-                      <>
+                      <ShopOnly
+                        fallback={
+                          <CallToOrder
+                            showNumber
+                            className="h-[34px] rounded-full bg-[#0081FF] px-4 text-[14px] font-medium text-white sm:col-span-2 hover:bg-[#006ED9]"
+                          />
+                        }
+                      >
                         <button
                           type="button"
                           onClick={handleBuyNow}
@@ -1384,7 +1396,7 @@ export default function ProductDetailsClient({ initialData, slug: propSlug }: Pr
                           <Image src="/images/pdcart.svg" alt="Cart" width={24} height={24} className="h-6 w-6 object-contain" />
                           Add to Cart
                         </button>
-                      </>
+                      </ShopOnly>
                     )}
                   </div>
                 </div>

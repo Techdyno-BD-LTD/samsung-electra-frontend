@@ -13,6 +13,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toProductSlug } from "@/lib/productSlug";
+import { CallToOrder, ShopOnly } from "@/components/common/ShopStatus";
 import BankEmiModal from "../productdetails/BankEmiModal";
 import { pushToDataLayer } from "@/lib/gtm";
 import { getAvailabilityLabel, getMinQty, isLowStock } from "@/lib/productRules";
@@ -583,12 +584,14 @@ const ProductCard = ({
               Bid Closed
             </button>
           ) : (
-            <Link
-              href={`/bidding/${productSlug}`}
-              className="block w-full text-center rounded-xl bg-[#2B7FE8] py-2.5 text-[14px] font-semibold text-white transition-all hover:bg-[#1a66c4] hover:shadow-md shadow-sm"
-            >
-              Place Bid
-            </Link>
+            <ShopOnly>
+              <Link
+                href={`/bidding/${productSlug}`}
+                className="block w-full text-center rounded-xl bg-[#2B7FE8] py-2.5 text-[14px] font-semibold text-white transition-all hover:bg-[#1a66c4] hover:shadow-md shadow-sm"
+              >
+                Place Bid
+              </Link>
+            </ShopOnly>
           )}
         </div>
       </article>
@@ -682,14 +685,16 @@ const ProductCard = ({
 
             {/* Add to cart - slides up and fades in on hover */}
             <div className="absolute inset-0 flex items-center opacity-0 translate-y-10 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2.5 text-[18px] font-medium text-white transition-all hover:bg-[#15458a]"
-              >
-                <FaShoppingCart className="h-5 w-5" />
-                Add to cart
-              </button>
+              <ShopOnly fallback={<CallToOrder className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2.5 text-[18px] font-medium text-white transition-all hover:bg-[#15458a]" />}>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2.5 text-[18px] font-medium text-white transition-all hover:bg-[#15458a]"
+                >
+                  <FaShoppingCart className="h-5 w-5" />
+                  Add to cart
+                </button>
+              </ShopOnly>
             </div>
           </div>
         </div>
@@ -792,13 +797,15 @@ const ProductCard = ({
 
             {/* Buy Now - slides up and fades in on hover */}
             <div className="absolute inset-0 flex items-center opacity-0 translate-y-10 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2 text-[16px] font-medium text-white transition-all hover:bg-[#15458a]"
-              >
-                Buy Now
-              </button>
+              <ShopOnly fallback={<CallToOrder className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2 text-[16px] font-medium text-white transition-all hover:bg-[#15458a]" />}>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1C5AA6] py-2 text-[16px] font-medium text-white transition-all hover:bg-[#15458a]"
+                >
+                  Buy Now
+                </button>
+              </ShopOnly>
             </div>
           </div>
         </div>
@@ -969,20 +976,24 @@ const ProductCard = ({
 
           {/* Add to cart - slides up and fades in on hover */}
           <div className="absolute inset-x-2 bottom-3 flex opacity-0 translate-y-10 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 sm:inset-x-4 sm:bottom-3">
-            <button
-              onClick={handleAddToCart}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0054A6] py-1.5 text-[12px] font-semibold text-white transition-all hover:bg-[#004487]"
-            >
-              <FaShoppingCart className="h-3.5 w-3.5" />
-              Add to cart
-            </button>
+            <ShopOnly fallback={<CallToOrder className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0054A6] py-1.5 text-[12px] font-semibold text-white transition-all hover:bg-[#004487]" />}>
+              <button
+                onClick={handleAddToCart}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0054A6] py-1.5 text-[12px] font-semibold text-white transition-all hover:bg-[#004487]"
+              >
+                <FaShoppingCart className="h-3.5 w-3.5" />
+                Add to cart
+              </button>
+            </ShopOnly>
           </div>
         </div>
 
         <div className="px-2 pb-3 sm:hidden">
-          <button onClick={handleAddToCart} className="flex mx-auto w-6/12 items-center justify-center rounded-xl bg-[#0054A6] py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#004487]">
-            Buy Now
-          </button>
+          <ShopOnly fallback={<CallToOrder className="flex mx-auto w-6/12 items-center justify-center rounded-xl bg-[#0054A6] py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#004487]" />}>
+            <button onClick={handleAddToCart} className="flex mx-auto w-6/12 items-center justify-center rounded-xl bg-[#0054A6] py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#004487]">
+              Buy Now
+            </button>
+          </ShopOnly>
         </div>
 
         <AddToCartModal
@@ -1167,27 +1178,31 @@ const ProductCard = ({
 
             {/* Hover State: Add to Cart Button */}
             <div className="absolute inset-0 opacity-0 translate-y-full transition-all duration-300 ease-out group-hover/card:translate-y-0 group-hover/card:opacity-100">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="flex w-full h-full items-center justify-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white font-semibold text-[14px] transition-colors"
-              >
-                <FaShoppingCart className="h-4 w-4" />
-                Add to Cart
-              </button>
+              <ShopOnly fallback={<CallToOrder className="flex w-full h-full items-center justify-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white font-semibold text-[14px] transition-colors" />}>
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="flex w-full h-full items-center justify-center gap-2 bg-[#2563eb] hover:bg-blue-700 text-white font-semibold text-[14px] transition-colors"
+                >
+                  <FaShoppingCart className="h-4 w-4" />
+                  Add to Cart
+                </button>
+              </ShopOnly>
             </div>
           </div>
 
           {/* Mobile Always-Visible Add to Cart Button */}
           <div className="block sm:hidden w-[calc(100%+16px)] -mx-2">
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              className="flex w-full items-center justify-center gap-1.5 bg-[#2563eb] hover:bg-blue-700 text-white font-medium text-[10px] py-2 leading-none transition-colors"
-            >
-              <FaShoppingCart className="h-3 w-3" />
-              Add to Cart
-            </button>
+            <ShopOnly fallback={<CallToOrder className="flex w-full items-center justify-center gap-1.5 bg-[#2563eb] hover:bg-blue-700 text-white font-medium text-[10px] py-2 leading-none transition-colors" />}>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="flex w-full items-center justify-center gap-1.5 bg-[#2563eb] hover:bg-blue-700 text-white font-medium text-[10px] py-2 leading-none transition-colors"
+              >
+                <FaShoppingCart className="h-3 w-3" />
+                Add to Cart
+              </button>
+            </ShopOnly>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { FaSearch, FaUser, FaTimes } from "react-icons/fa";
 import { FiHeart } from "react-icons/fi";
 
+import { ShopOnly } from "@/components/common/ShopStatus";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { useRouter } from "next/navigation";
 
@@ -247,131 +248,133 @@ export default function MainBar() {
             </Link>
 
             {/* Cart with Dropdown */}
-            <div className="relative group/cart-nav">
-              <button
-                onClick={() => setIsCartDropdownOpen(!isCartDropdownOpen)}
-                className="relative flex items-center gap-2 tracking-tight font-medium mr-2 text-[#ffffff] hover:opacity-80 transition"
-              >
-                <div className="relative flex items-center justify-center">
-                  <Image
-                    src="/images/cartnav.svg"
-                    alt="Cart"
-                    width={24}
-                    height={24}
-                    className="w-6 h-6"
-                  />
-                  {mounted && cartTotalCount > 0 && (
-                    <span className="absolute -top-4 -right-4 flex h-[18px] w-[18px] items-center justify-center text-[18px] font-base tracking-wider text-[#F7941D]  leading-none">
-                      {cartTotalCount < 10
-                        ? `0${cartTotalCount}`
-                        : cartTotalCount}
-                    </span>
-                  )}
-                </div>
-                <span className="text-sm tracking-wide">Cart</span>
-              </button>
+            <ShopOnly>
+              <div className="relative group/cart-nav">
+                <button
+                  onClick={() => setIsCartDropdownOpen(!isCartDropdownOpen)}
+                  className="relative flex items-center gap-2 tracking-tight font-medium mr-2 text-[#ffffff] hover:opacity-80 transition"
+                >
+                  <div className="relative flex items-center justify-center">
+                    <Image
+                      src="/images/cartnav.svg"
+                      alt="Cart"
+                      width={24}
+                      height={24}
+                      className="w-6 h-6"
+                    />
+                    {mounted && cartTotalCount > 0 && (
+                      <span className="absolute -top-4 -right-4 flex h-[18px] w-[18px] items-center justify-center text-[18px] font-base tracking-wider text-[#F7941D]  leading-none">
+                        {cartTotalCount < 10
+                          ? `0${cartTotalCount}`
+                          : cartTotalCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-sm tracking-wide">Cart</span>
+                </button>
 
-              {isCartDropdownOpen && (
-                <>
-                  {/* Backdrop for mobile or just to close on click outside */}
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setIsCartDropdownOpen(false)}
-                  />
-                  <div className="absolute right-0 top-full mt-2 w-[350px] bg-white rounded-lg shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-50">
-                      <h3 className="font-bold text-[#001E3C] text-[15px]">
-                        Cart Items
-                      </h3>
-                      <button
-                        onClick={() => setIsCartDropdownOpen(false)}
-                        className="text-slate-400 hover:text-slate-600 transition-colors"
-                      >
-                        <FaTimes className="w-4 h-4" />
-                      </button>
-                    </div>
+                {isCartDropdownOpen && (
+                  <>
+                    {/* Backdrop for mobile or just to close on click outside */}
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setIsCartDropdownOpen(false)}
+                    />
+                    <div className="absolute right-0 top-full mt-2 w-[350px] bg-white rounded-lg shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                      {/* Header */}
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-slate-50">
+                        <h3 className="font-bold text-[#001E3C] text-[15px]">
+                          Cart Items
+                        </h3>
+                        <button
+                          onClick={() => setIsCartDropdownOpen(false)}
+                          className="text-slate-400 hover:text-slate-600 transition-colors"
+                        >
+                          <FaTimes className="w-4 h-4" />
+                        </button>
+                      </div>
 
-                    {/* Items List */}
-                    <div className="max-h-[300px] overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-slate-200">
-                      {cartItems.length > 0 ? (
-                        cartItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex items-start gap-3 p-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors group/item"
-                          >
-                            <div className="relative w-16 h-20 flex-shrink-0 bg-white border border-slate-100 rounded p-1">
+                      {/* Items List */}
+                      <div className="max-h-[300px] overflow-y-auto [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-slate-200">
+                        {cartItems.length > 0 ? (
+                          cartItems.map((item) => (
+                            <div
+                              key={item.id}
+                              className="flex items-start gap-3 p-4 border-b border-slate-50 hover:bg-slate-50/50 transition-colors group/item"
+                            >
+                              <div className="relative w-16 h-20 flex-shrink-0 bg-white border border-slate-100 rounded p-1">
+                                <Image
+                                  src={item.image || "/images/wm2.png"}
+                                  alt={item.title}
+                                  fill
+                                  className="object-contain"
+                                />
+                              </div>
+                              <div className="flex-1 min-w-0 pr-2">
+                                <h4 className="text-[13px] font-bold text-[#001E3C] line-clamp-2 leading-tight mb-1">
+                                  {item.title}
+                                </h4>
+                                <p className="text-[13px] text-slate-500 font-medium">
+                                  {item.quantity}x ৳
+                                  {item.price
+                                    .toString()
+                                    .replace(/[^0-9,.]+/g, "")}
+                                </p>
+                              </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  dispatch(removeFromCart(item.id));
+                                }}
+                                className="text-slate-300 hover:text-red-500 transition-colors"
+                              >
+                                <FaTimes className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="p-8 text-center">
+                            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-50 text-slate-300 mb-3">
                               <Image
-                                src={item.image || "/images/wm2.png"}
-                                alt={item.title}
-                                fill
-                                className="object-contain"
+                                src="/images/shopping-cart.png"
+                                alt="Empty"
+                                width={24}
+                                height={24}
+                                className="opacity-20"
                               />
                             </div>
-                            <div className="flex-1 min-w-0 pr-2">
-                              <h4 className="text-[13px] font-bold text-[#001E3C] line-clamp-2 leading-tight mb-1">
-                                {item.title}
-                              </h4>
-                              <p className="text-[13px] text-slate-500 font-medium">
-                                {item.quantity}x ৳
-                                {item.price
-                                  .toString()
-                                  .replace(/[^0-9,.]+/g, "")}
-                              </p>
-                            </div>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                dispatch(removeFromCart(item.id));
-                              }}
-                              className="text-slate-300 hover:text-red-500 transition-colors"
-                            >
-                              <FaTimes className="w-3.5 h-3.5" />
-                            </button>
+                            <p className="text-sm font-medium text-slate-500">
+                              Your cart is empty
+                            </p>
                           </div>
-                        ))
-                      ) : (
-                        <div className="p-8 text-center">
-                          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-50 text-slate-300 mb-3">
-                            <Image
-                              src="/images/shopping-cart.png"
-                              alt="Empty"
-                              width={24}
-                              height={24}
-                              className="opacity-20"
-                            />
+                        )}
+                      </div>
+
+                      {/* Footer */}
+                      {cartItems.length > 0 && (
+                        <div className="p-4 bg-white">
+                          <div className="flex items-center justify-between mb-4">
+                            <span className="text-[15px] font-medium text-slate-600">
+                              Subtotal
+                            </span>
+                            <span className="text-[16px] font-bold text-[#001E3C]">
+                              ৳{cartSubtotal.toLocaleString()}
+                            </span>
                           </div>
-                          <p className="text-sm font-medium text-slate-500">
-                            Your cart is empty
-                          </p>
+                          <Link
+                            href="/cart"
+                            onClick={() => setIsCartDropdownOpen(false)}
+                            className="flex items-center justify-center w-full h-11 bg-[#0054A6] text-white font-bold rounded hover:bg-blue-800 transition-all active:scale-[0.98]"
+                          >
+                            View cart
+                          </Link>
                         </div>
                       )}
                     </div>
-
-                    {/* Footer */}
-                    {cartItems.length > 0 && (
-                      <div className="p-4 bg-white">
-                        <div className="flex items-center justify-between mb-4">
-                          <span className="text-[15px] font-medium text-slate-600">
-                            Subtotal
-                          </span>
-                          <span className="text-[16px] font-bold text-[#001E3C]">
-                            ৳{cartSubtotal.toLocaleString()}
-                          </span>
-                        </div>
-                        <Link
-                          href="/cart"
-                          onClick={() => setIsCartDropdownOpen(false)}
-                          className="flex items-center justify-center w-full h-11 bg-[#0054A6] text-white font-bold rounded hover:bg-blue-800 transition-all active:scale-[0.98]"
-                        >
-                          View cart
-                        </Link>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
+                  </>
+                )}
+              </div>
+            </ShopOnly>
 
             {/* Login / Profile Dropdown */}
             {mounted &&

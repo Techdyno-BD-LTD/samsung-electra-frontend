@@ -1,5 +1,6 @@
 import { FaShoppingCart } from "react-icons/fa";
 import Image from "next/image";
+import { CallToOrder, ShopOnly } from "@/components/common/ShopStatus";
 
 type MobileStickyPurchaseBarProps = {
   productData?: {
@@ -85,7 +86,9 @@ export default function MobileStickyPurchaseBar({
                   Apply for Kisti
                 </button>
               ) : (
-                <>
+                <ShopOnly
+                  fallback={<CallToOrder className="h-[34px] rounded-full bg-[#0081FF] px-6 text-[12px] font-medium text-white active:bg-[#006ED9]" />}
+                >
                   <button
                     type="button"
                     onClick={onAddToCart}
@@ -101,7 +104,7 @@ export default function MobileStickyPurchaseBar({
                   >
                     Buy Now
                   </button>
-                </>
+                </ShopOnly>
               )}
             </div>
           </div>

@@ -7,6 +7,7 @@ import { FiGift, FiCopy, FiCheck } from "react-icons/fi";
 import { formatCurrency } from "@/lib/currencyUtils";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { showToast } from "@/store/features/toast/toastSlice";
+import { ShopOnly } from "@/components/common/ShopStatus";
 import Skeleton from "@/components/common/Skeleton";
 
 interface UserVoucher {
@@ -115,12 +116,14 @@ export default function UserGiftVouchersPage() {
             <p className="text-slate-600 mb-8 max-w-sm">
               You haven&apos;t purchased any Gift Vouchers yet. You can find and purchase vouchers in our Gift Voucher shop.
             </p>
-            <Link
-              href="/gift-voucher"
-              className="bg-[#2b7fe8] text-white px-8 py-3 rounded-full font-semibold transition-all hover:bg-[#1a6ed9] hover:-translate-y-0.5"
-            >
-              Buy Gift Voucher
-            </Link>
+            <ShopOnly>
+              <Link
+                href="/gift-voucher"
+                className="bg-[#2b7fe8] text-white px-8 py-3 rounded-full font-semibold transition-all hover:bg-[#1a6ed9] hover:-translate-y-0.5"
+              >
+                Buy Gift Voucher
+              </Link>
+            </ShopOnly>
           </div>
         ) : (
           <div className="p-6 lg:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">

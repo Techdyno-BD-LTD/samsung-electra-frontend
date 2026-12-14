@@ -10,6 +10,8 @@ import {
   FaPinterestP,
   FaPhoneSquare
 } from "react-icons/fa";
+import { useShopStatus } from "@/components/common/ShopStatus";
+import { isShopPath } from "@/lib/shopStatus";
 import { FaYoutube } from "react-icons/fa6";
 import { TiSocialFacebook, TiSocialLinkedin } from "react-icons/ti";
 import { RiInstagramLine } from "react-icons/ri";
@@ -52,6 +54,7 @@ type FooterData = {
 };
 
 export default function Footer() {
+  const { closed: shopClosed } = useShopStatus();
   const [mounted, setMounted] = useState(false);
   const [footerData, setFooterData] = useState<FooterData | null>(null);
   const currentYear = new Date().getFullYear();
@@ -76,7 +79,8 @@ export default function Footer() {
   // };
 
   const getSection = (title: string) => {
-    return footerData?.sections?.find((s) => s.title?.trim().toLowerCase() === title.trim().toLowerCase()) || { title, links: [] };
+    const section = footerData?.sections?.find((s) => s.title?.trim().toLowerCase() === title.trim().toLowerCase()) || { title, links: [] };
+    return shopClosed ? { ...section, links: section.links.filter((link) => !isShopPath(link.url)) } : section;
   };
 
   const companySection = getSection("Company");

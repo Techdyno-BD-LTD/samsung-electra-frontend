@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchWishlist, removeFromWishlistAsync } from "@/store/features/wishlist/wishlistSlice";
 import { showToast } from "@/store/features/toast/toastSlice";
 import { addToCart } from "@/store/features/cart/cartSlice";
+import { CallToOrder, ShopOnly } from "@/components/common/ShopStatus";
 import Skeleton from "@/components/common/Skeleton";
 
 const WishlistPage = () => {
@@ -178,12 +179,16 @@ const WishlistPage = () => {
                   </div>
                 )}
 
-                <button 
-                  onClick={() => handleAddToCart(item)}
-                  className="bg-[#2b7fe8] text-white w-full lg:w-fit px-12 py-3 rounded-lg text-sm font-semibold hover:bg-[#1a6ed9] transition-all shadow-sm"
+                <ShopOnly
+                  fallback={<CallToOrder className="bg-[#2b7fe8] text-white w-full lg:w-fit px-12 py-3 rounded-lg text-sm font-semibold hover:bg-[#1a6ed9] transition-all shadow-sm" />}
                 >
-                  Add to cart
-                </button>
+                  <button 
+                    onClick={() => handleAddToCart(item)}
+                    className="bg-[#2b7fe8] text-white w-full lg:w-fit px-12 py-3 rounded-lg text-sm font-semibold hover:bg-[#1a6ed9] transition-all shadow-sm"
+                  >
+                    Add to cart
+                  </button>
+                </ShopOnly>
               </div>
             </div>
           ))}

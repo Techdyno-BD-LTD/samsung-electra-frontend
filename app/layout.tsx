@@ -14,6 +14,8 @@ import FloatingContact from "@/components/common/FloatingContact";
 import MobileSplashLoader from "@/components/common/MobileSplashLoader";
 
 
+import { ShopStatusProvider } from "@/components/common/ShopStatus";
+import { SHOP_OPEN, SHOP_STATUS_TAG, fetchShopStatus } from "@/lib/shopStatus";
 import localFont from "next/font/local";
 
 const poppins = Poppins({
@@ -110,6 +112,9 @@ export default async function RootLayout({
     console.error("Failed to fetch settings in layout", e);
   }
 
+  const shopStatus =
+    (await fetchShopStatus({ next: { revalidate: 3600, tags: [SHOP_STATUS_TAG] } })) ?? SHOP_OPEN;
+
   const gtmId = settings.find((s) => s.type === "google_tag_manager")?.value || "";
 
   return (
@@ -118,6 +123,7 @@ export default async function RootLayout({
         className={`${poppins.variable} ${samsungSans.variable} ${samsungSharpSans.variable} antialiased`}
       >
         <StoreProvider>
+          <ShopStatusProvider initial={shopStatus}>
           <MobileSplashLoader />
           <GoogleTagManager gtmId={gtmId} />
           <AuthInit />
@@ -133,6 +139,7 @@ export default async function RootLayout({
           <Footer />
           <MobileBottomNav />
           <FloatingContact />
+          </ShopStatusProvider>
         </StoreProvider>
       </body>
     </html>

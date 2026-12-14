@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FaGavel } from "react-icons/fa";
 import { useAppSelector } from "@/store/hooks";
 import ProductCard from "@/components/common/ProductCard";
+import { ShopOnly } from "@/components/common/ShopStatus";
 import Skeleton from "@/components/common/Skeleton";
 import { ProductData } from "@/components/common/AddToCartModal";
 
@@ -91,12 +92,14 @@ const BidsPage = () => {
             <p className="text-slate-600 mb-8 max-w-sm">
               You haven&apos;t placed any bids on active auction products yet.
             </p>
-            <Link
-              href="/bidding"
-              className="bg-[#2b7fe8] text-white px-8 py-3 rounded-full font-semibold transition-all hover:bg-[#1a6ed9] hover:-translate-y-0.5"
-            >
-              Browse Auctions
-            </Link>
+            <ShopOnly>
+              <Link
+                href="/bidding"
+                className="bg-[#2b7fe8] text-white px-8 py-3 rounded-full font-semibold transition-all hover:bg-[#1a6ed9] hover:-translate-y-0.5"
+              >
+                Browse Auctions
+              </Link>
+            </ShopOnly>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">

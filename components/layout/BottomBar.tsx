@@ -6,6 +6,8 @@ import { useEffect, useState, useRef } from "react";
 import { HiViewGrid } from "react-icons/hi";
 import { FaHome, FaSearch, FaUser } from "react-icons/fa";
 import { FiHeart, FiShoppingCart } from "react-icons/fi";
+import { ShopOnly, useShopStatus } from "@/components/common/ShopStatus";
+import { isShopPath } from "@/lib/shopStatus";
 import { useAppSelector } from "@/store/hooks";
 import { useRouter } from "next/navigation";
 
@@ -58,6 +60,7 @@ type HeroCategory = {
 const DEBUG_PERSIST_MENU = true; // Set to true to keep the category dropdown persistently open for design inspection
 
 export default function BottomBar() {
+  const { closed: shopClosed } = useShopStatus();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [navLinks, setNavLinks] = useState<NavLink[]>([]);
   const [categories, setCategories] = useState<HeroCategory[]>([]);
@@ -536,7 +539,7 @@ export default function BottomBar() {
             </Link>
           </li>
 
-          {navLinks.map((link, index) => (
+          {navLinks.filter((link) => !shopClosed || !isShopPath(link.href)).map((link, index) => (
             <li
               key={`${link.name}-${index}`}
               className="relative flex items-center group border-l border-white/20 pl-2 lg:pl-4"
@@ -691,24 +694,26 @@ export default function BottomBar() {
             </Link>
 
             {/* Cart */}
-            <Link
-              href="/cart"
-              className="relative hover:opacity-85 transition-opacity"
-              title="Cart"
-            >
-              <Image
-                src="/images/navcart.svg"
-                alt="Cart"
-                width={20}
-                height={20}
-                className="h-5 w-5 object-contain"
-              />
-              {mounted && cartTotalCount > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[#F7941D] px-1 text-[9px] font-bold text-white leading-none">
-                  {cartTotalCount}
-                </span>
-              )}
-            </Link>
+            <ShopOnly>
+              <Link
+                href="/cart"
+                className="relative hover:opacity-85 transition-opacity"
+                title="Cart"
+              >
+                <Image
+                  src="/images/navcart.svg"
+                  alt="Cart"
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain"
+                />
+                {mounted && cartTotalCount > 0 && (
+                  <span className="absolute -top-2 -right-2 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[#F7941D] px-1 text-[9px] font-bold text-white leading-none">
+                    {cartTotalCount}
+                  </span>
+                )}
+              </Link>
+            </ShopOnly>
           </div>
         )}
       </div>

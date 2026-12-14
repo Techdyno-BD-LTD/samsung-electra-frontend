@@ -5,9 +5,12 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import Image from "next/image";
+import { useShopStatus } from "@/components/common/ShopStatus";
+import { isShopPath } from "@/lib/shopStatus";
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  const { closed: shopClosed } = useShopStatus();
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
   const cartTotalCount = useSelector((state: RootState) =>
@@ -52,7 +55,7 @@ export default function MobileBottomNav() {
       label: "Account",
       active: pathname === "/dashboard" || pathname === "/login",
     },
-  ];
+  ].filter((item) => !shopClosed || !isShopPath(item.href));
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-[999] bg-[#EDF2FB] border-t border-gray-100 px-2 pb-safe md:hidden select-none shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
